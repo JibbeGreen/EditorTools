@@ -55,11 +55,29 @@ namespace Greeny.EditorTools
             return sb.ToString();
         }
 
-        [DevCommand("timescale", "Show or set Time.timeScale (0 freezes, 1 is normal).", Usage = "timescale [scale:number]")]
+#if GREENY_CORE
+        static Greeny.Core.TimeScaleHandle s_consoleTime;
+#endif
+
+        [DevCommand("timescale", "Show or set the console's time scale (0 freezes, 1 gives it back) and list what else is changing time.",
+            Usage = "timescale [scale:number]")]
         private static string TimeScale(float p_scale = -1f)
         {
+#if GREENY_CORE
+            // Through the TimeManager, so the console stacks with (and never overwrites) the game's own requests.
+            if (p_scale >= 0f)
+            {
+                s_consoleTime?.Dispose();
+                s_consoleTime = Mathf.Approximately(p_scale, 1f) ? null : Greeny.Core.TimeManager.Request("DevConsole", p_scale);
+            }
+
+            var sb = new StringBuilder("timeScale = " + Time.timeScale.ToString(CultureInfo.InvariantCulture));
+            foreach (Greeny.Core.TimeScaleHandle handle in Greeny.Core.TimeManager.Handles) sb.Append("\n    ").Append(handle);
+            return sb.ToString();
+#else
             if (p_scale >= 0f) Time.timeScale = p_scale;
             return "timeScale = " + Time.timeScale.ToString(CultureInfo.InvariantCulture);
+#endif
         }
     }
 }
