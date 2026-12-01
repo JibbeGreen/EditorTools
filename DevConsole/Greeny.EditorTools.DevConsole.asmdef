@@ -2,7 +2,8 @@
     "name": "Greeny.EditorTools.DevConsole",
     "rootNamespace": "Greeny.EditorTools",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Greeny.TimeManagement"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -13,6 +14,12 @@
     "defineConstraints": [
         "UNITY_EDITOR"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.greeny.core",
+            "expression": "1.0.2",
+            "define": "GREENY_CORE"
+        }
+    ],
     "noEngineReferences": false
 }
