@@ -1,6 +1,6 @@
 {
     "name": "com.greeny.editortools",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "displayName": "Greeny Editor Tools",
     "description": "Editor-only tools by Greeny: scene switcher toolbar dropdown (driven by scene groups when Greeny Scene Management is installed) and an in-game developer console (F1 in play mode).",
     "unity": "6000.6",

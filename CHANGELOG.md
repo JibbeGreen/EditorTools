@@ -1,3 +1,15 @@
+## \[3.1.0] - 2026-12-01
+
+### Lock Inspector
+
+* New **Edit > Toggle Inspector Lock** (Ctrl/Cmd+L): locks/unlocks every open Inspector and flips Constrain Proportions
+  on the inspected Transforms. Own assembly `Greeny.EditorTools.LockInspector`.
+
+### Scene switcher
+
+* The **Load Bootstrapper On Play** toggle in the dropdown is now the only place to change it (the Scene Loading menu
+  was removed from Greeny Scene Management 1.0.5).
+
 ## \[3.0.0] - 2026-11-16
 
 ### Scene switcher

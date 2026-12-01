@@ -7,6 +7,7 @@ Editor-only tools by Greeny. Nothing in this package ends up in a build.
 | `Greeny.EditorTools.SceneSwitcher` | Scene dropdown in the main toolbar. Lists the build scenes; other assemblies add sections to it. |
 | `Greeny.EditorTools.SceneGroups` | Adds every `SceneGroupConfig` to the dropdown. Only compiled when `com.greeny.scenemanagement` is installed. |
 | `SceneSwitcher.PlayTest` | Play mode straight into a scene group or the latest save. Needs `com.greeny.scenemanagement` and `com.greeny.persistence`. |
+| `Greeny.EditorTools.LockInspector` | Edit > Toggle Inspector Lock (Ctrl/Cmd+L). |
 | `Greeny.EditorTools.DevConsole` | In-game developer console (F1 in play mode). Compiled only in the editor (`UNITY_EDITOR` define constraint). |
 
 ## Installation
@@ -19,6 +20,11 @@ Add this git repository URL to your Unity project's Packages/manifest.json:
 }
 ```
 
+## Lock Inspector
+
+**Edit > Toggle Inspector Lock** (Ctrl/Cmd+L) locks or unlocks every open Inspector and flips the Transform's
+*Constrain Proportions* toggle of the inspected objects. Rebind it under **Edit > Shortcuts > Main Menu > Edit**.
+
 ## Scene switcher
 
 The dropdown sits in the middle of the main toolbar and shows the active scene. Right-click the toolbar to move or
@@ -27,7 +33,7 @@ hide it (**Greeny/Scene Switcher**).
 | Entry | Does |
 | --- | --- |
 | *Group name* | Opens the scene that contains the `Bootstrapper` component, then the group's scenes. The scene marked `ActiveScene` becomes active. Ticked when the whole group is open |
-| Load Bootstrapper On Play | Same toggle as **Scene Loading > Load Bootstrapper On Play**. On: Play starts from the Bootstrapper and goes to the main menu. Off: Play runs the open scenes as they are |
+| Load Bootstrapper On Play | On: Play starts from the Bootstrapper and goes to the main menu. Off: Play runs the open scenes as they are |
 | Scenes > *scene* | Opens the Bootstrapper plus that scene (set as active). Lists the enabled build scenes, then scenes only used by scene groups |
 
 The Bootstrapper is only added when `com.greeny.scenemanagement` is installed; without it, groups and the toggle are
