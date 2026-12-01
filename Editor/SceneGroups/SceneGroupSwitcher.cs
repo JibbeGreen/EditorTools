@@ -135,7 +135,7 @@ namespace Greeny.Editor
             return paths.Count > 0 && paths.All(p => SceneManager.GetSceneByPath(p).isLoaded);
         }
 
-        // Same EditorPref as Scene Loading > Load Bootstrapper On Play; the Bootstrapper applies it when Play mode starts.
+        // The only UI for this EditorPref; the Bootstrapper applies it to the play mode start scene.
         static void AddBootstrapperToggle(SceneMenu p_menu) =>
             p_menu.AddItem("Load Bootstrapper On Play", Bootstrapper.LoadBootstrapperOnPlay, SceneSwitcher.CanOpenScenes,
                 () => Bootstrapper.LoadBootstrapperOnPlay = !Bootstrapper.LoadBootstrapperOnPlay);
