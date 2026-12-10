@@ -298,6 +298,7 @@ namespace Greeny.Editor.LevelEditing
         /// <summary>A click (or a drag shorter than half a grid cell) places one piece; a longer drag lays a row.</summary>
         private bool IsRow(Vector3 p_a, Vector3 p_b)
         {
+            if (PlacesSingly(_current)) return false;
             Vector3 d = p_b - p_a;
             d.y = 0f;
             return d.magnitude >= Mathf.Max(0.05f, _gridSize) * 0.5f;
@@ -612,7 +613,7 @@ namespace Greeny.Editor.LevelEditing
                     if (!_dragging || !IsRow(_dragStart, _dragEnd))
                     {
                         DrawSpecs(new List<Spec> { SingleSpec(_current, _dragging ? _dragStart : _cursor) }, GhostColor);
-                        _status = $"{_current.name}: click to place, drag for a row";
+                        _status = PlacesSingly(_current) ? $"{_current.name}: click to place" : $"{_current.name}: click to place, drag for a row";
                         break;
                     }
                     Spec spec = RowSpec(_current, _dragStart, _dragEnd);

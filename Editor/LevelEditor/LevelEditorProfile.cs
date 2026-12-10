@@ -17,6 +17,9 @@ namespace Greeny.Editor.LevelEditing
         public string[] folders = { };
         [Tooltip("Name prefixes removed from piece labels.")]
         public string[] stripPrefixes = { "MOD_", "PH_" };
+        [Tooltip("Extra palette categories gathered by component (e.g. characters, pawns). Scanned in order before the " +
+                 "folders above; a prefab claimed by an earlier group is skipped by later groups and folders.")]
+        public PaletteGroup[] groups = { };
 
         [Header("Scene")]
         [Tooltip("Root object new pieces go under (as a 'Level Editor' child). Without it a fallback root is created.")]
