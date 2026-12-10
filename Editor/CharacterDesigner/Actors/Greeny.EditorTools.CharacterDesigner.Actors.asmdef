@@ -1,0 +1,33 @@
+{
+    "name": "Greeny.EditorTools.CharacterDesigner.Actors",
+    "rootNamespace": "Greeny.Editor.CharacterDesigning.Actors",
+    "references": [
+        "Greeny.EditorTools.CharacterDesigner",
+        "Greeny.Actors",
+        "Greeny.Core",
+        "KBCore.Refs",
+        "Greeny.Stats",
+        "Greeny.Combat",
+        "Greeny.Inventory",
+        "Greeny.Combat.Weapons"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GREENY_ACTORS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.greeny.actors",
+            "expression": "1.0.0",
+            "define": "GREENY_ACTORS"
+        }
+    ],
+    "noEngineReferences": false
+}
