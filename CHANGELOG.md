@@ -1,3 +1,14 @@
+## \[3.3.0] - 2026-12-10
+
+### Character Designer
+
+* New **Character Designer** window (**Window/Greeny/Character Designer**, also **Tools/Greeny** and **Assets/Open in Character Designer**): a game-style character creator with the character on a 3D preview stage (orbit, pan, zoom to the cursor, focus presets such as Head/Torso/Hands, pose dropdown with time scrub, turntable).
+* **Roster** of characters grouped by folder plus class templates, with thumbnails. **+ New** makes a prefab variant of a class template in its own folder; **Duplicate** copies a character and its assets.
+* Edits go to an isolated copy of the prefab: **Save** (Ctrl+S) writes it, **Revert** restores the prefab and every touched asset and deletes assets made in the session.
+* Pages: Identity (name, bio, portrait captured from the stage), Appearance (materials per renderer, colour swatches; recolouring a shared material forks it into the character's folder), Stats, Abilities, Loadout (weapon tiles, shown in hand; starting inventory), Voice (per-line clips with preview and fallbacks; shared profiles locked until made unique), and Mind (allegiance, GOAP behaviour, shared job tags, senses with vision cone / hearing radius drawn on the stage).
+* Project setup lives in a **Character Designer Profile** asset (class templates, renderers, palette, focus presets). Projects add pages with `CharacterDesignerPage` and hooks (names, portraits, creation, preview dressing) with `CharacterDesignerExtension`.
+* Assemblies: `Greeny.EditorTools.CharacterDesigner` (core, no Greeny dependencies), `.Actors` (needs `com.greeny.actors`) and `.AI` (needs `com.greeny.ai`).
+
 ## \[3.2.0] - 2026-12-10
 
 ### Level Editor

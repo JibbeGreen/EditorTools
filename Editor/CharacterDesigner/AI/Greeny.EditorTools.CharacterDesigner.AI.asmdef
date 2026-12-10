@@ -1,0 +1,38 @@
+{
+    "name": "Greeny.EditorTools.CharacterDesigner.AI",
+    "rootNamespace": "Greeny.Editor.CharacterDesigning.AI",
+    "references": [
+        "Greeny.EditorTools.CharacterDesigner",
+        "Greeny.AI.GOAP",
+        "Greeny.AI.Agents",
+        "Greeny.AI.Perception",
+        "Greeny.Actors",
+        "Greeny.Core",
+        "KBCore.Refs"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GREENY_AI",
+        "GREENY_ACTORS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.greeny.ai",
+            "expression": "1.0.0",
+            "define": "GREENY_AI"
+        },
+        {
+            "name": "com.greeny.actors",
+            "expression": "1.0.0",
+            "define": "GREENY_ACTORS"
+        }
+    ],
+    "noEngineReferences": false
+}
