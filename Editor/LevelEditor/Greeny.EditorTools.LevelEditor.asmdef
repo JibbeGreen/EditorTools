@@ -1,0 +1,27 @@
+{
+    "name": "Greeny.EditorTools.LevelEditor",
+    "rootNamespace": "Greeny.Editor.LevelEditing",
+    "references": [
+        "Greeny.Utils.Modifiers",
+        "Greeny.Utils.Modifiers.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GREENY_UTILS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.greeny.utils",
+            "expression": "1.0.0",
+            "define": "GREENY_UTILS"
+        }
+    ],
+    "noEngineReferences": false
+}

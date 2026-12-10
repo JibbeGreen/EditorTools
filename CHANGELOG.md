@@ -1,3 +1,18 @@
+## \[3.2.0] - 2026-12-10
+
+### Level Editor
+
+* New Scene view **Level Editor** (**Tools/Greeny/Level Editor**, an EditorTool with overlays), moved here from Project Parasite. Select, Place, Fill, Room, Insert and Erase modes drive ArrayModifier runs for walls, floors and ceilings.
+* Project setup lives in a **Level Editor Profile** asset (Assets/Create/Greeny/Level Editor Profile): palette folders, layer names, room kit and naming rules.
+* **LevelEditorExtension** lets a project add its own tools (Project Parasite uses it for vents and ducts). Own assembly `Greeny.EditorTools.LevelEditor`, only compiled when `com.greeny.utils` is installed.
+* Settings are stored under `Greeny.LevelEditor.*`; old `PP.LevelEditor.*` keys are still read.
+* The piece browser (categories + search, thumbnail palette) is a normal dockable window, **Window/Greeny/Level Editor Palette**. The mode bar stays a Scene view overlay, next to the settings overlay.
+* **Editor Layout** (Settings > Grid & Target): pick a saved Unity window layout to switch to when the tool activates; exiting the tool restores the layout you came from. A button saves the current arrangement as the "Level Editor" layout.
+* **Move gizmo** (Select mode): Unity's position handle on the selection (Pivot/Center, Local/Global follow the toolbar). X/Z snap to the grid (Ctrl: free), Y moves in centimetres; run pieces are detached first and the drag is one undo step.
+* **Surface pieces**: palette prefabs whose root is a `BooleanModifier` (holes, boolean boxes) stick to the wall/floor face under the mouse in Place mode, in whichever loaded scene that face is, and cut it (R turns the box about the face normal).
+* Extension hooks `OnScroll`, `OnPaletteClick` and `SurfaceHeight`; `LevelEditorContext.GetRoot(Scene)`, `HighlightPiece` and `TryGetSurface`.
+* **Wall push/pull arrows** (Select mode): select a wall and drag the arrows to move the whole wall segment. Back-to-back twins, corners, doors/windows and vent cutters move with it; joining walls grow or shrink at the touching end (count + fractional scale, like Room mode); floors and ceilings on that line grow or shrink by array count (never scaled). The move is previewed, validated (too short, blocked, T-junction, uneven tiling) and applied as one undo step. Connectivity is derived from the scene (`WallGraph`), nothing is stored.
+
 ## \[3.1.0] - 2026-12-01
 
 ### Lock Inspector

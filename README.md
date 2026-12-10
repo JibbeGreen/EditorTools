@@ -9,6 +9,7 @@ Editor-only tools by Greeny. Nothing in this package ends up in a build.
 | `SceneSwitcher.PlayTest` | Play mode straight into a scene group or the latest save. Needs `com.greeny.scenemanagement` and `com.greeny.persistence`. |
 | `Greeny.EditorTools.LockInspector` | Edit > Toggle Inspector Lock (Ctrl/Cmd+L). |
 | `Greeny.EditorTools.DevConsole` | In-game developer console (F1 in play mode). Compiled only in the editor (`UNITY_EDITOR` define constraint). |
+| `Greeny.EditorTools.LevelEditor` | Scene view level editor for modular pieces (**Tools/Greeny/Level Editor**), with a dockable palette window (Window/Greeny/Level Editor Palette) and optional window layout switching. Needs `com.greeny.utils`; set up with a Level Editor Profile asset. |
 
 ## Installation
 
