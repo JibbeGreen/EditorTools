@@ -34,11 +34,50 @@ namespace Greeny.EditorTools
         [DevCommand("clear", "Clear the console output.")]
         private static void Clear() => DevConsole.Clear();
 
-        [DevCommand("timescale", "Show or set Time.timeScale (0 freezes, 1 is normal).", Usage = "timescale [scale:number]")]
+        private enum HistoryAction { list, clear }
+
+        [DevCommand("history", "List the commands you ran (newest last), or forget them with 'history clear'.")]
+        private static string History(HistoryAction p_action = HistoryAction.list, int p_count = 30)
+        {
+            if (p_action == HistoryAction.clear)
+            {
+                DevConsole.ClearHistory();
+                return "History cleared.";
+            }
+
+            IReadOnlyList<string> history = DevConsole.History;
+            if (history.Count == 0) return "History is empty.";
+
+            int first = Mathf.Max(0, history.Count - Mathf.Max(1, p_count));
+            var sb = new StringBuilder($"History ({history.Count}, Up/Down in the input to recall):");
+            for (int i = first; i < history.Count; i++)
+                sb.Append('\n').Append((i + 1).ToString(CultureInfo.InvariantCulture).PadLeft(5)).Append("  ").Append(history[i]);
+            return sb.ToString();
+        }
+
+#if GREENY_CORE
+        static Greeny.Core.TimeScaleHandle s_consoleTime;
+#endif
+
+        [DevCommand("timescale", "Show or set the console's time scale (0 freezes, 1 gives it back) and list what else is changing time.",
+            Usage = "timescale [scale:number]")]
         private static string TimeScale(float p_scale = -1f)
         {
+#if GREENY_CORE
+            // Through the TimeManager, so the console stacks with (and never overwrites) the game's own requests.
+            if (p_scale >= 0f)
+            {
+                s_consoleTime?.Dispose();
+                s_consoleTime = Mathf.Approximately(p_scale, 1f) ? null : Greeny.Core.TimeManager.Request("DevConsole", p_scale);
+            }
+
+            var sb = new StringBuilder("timeScale = " + Time.timeScale.ToString(CultureInfo.InvariantCulture));
+            foreach (Greeny.Core.TimeScaleHandle handle in Greeny.Core.TimeManager.Handles) sb.Append("\n    ").Append(handle);
+            return sb.ToString();
+#else
             if (p_scale >= 0f) Time.timeScale = p_scale;
             return "timeScale = " + Time.timeScale.ToString(CultureInfo.InvariantCulture);
+#endif
         }
     }
 }

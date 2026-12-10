@@ -1,0 +1,57 @@
+/* Level Editor UI: mode bar overlay, and the category list + piece palette inside the Level Editor window. */
+
+.le-root {
+    background-color: rgb(40, 42, 46);
+    border-radius: 4px;
+}
+
+/* ---------- mode bar ---------- */
+.le-modebar { flex-direction: row; padding: 3px; align-items: center; }
+.le-mode-btn {
+    width: 48px; height: 44px; margin: 1px; padding: 2px; border-width: 0; border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.05);
+    align-items: center; justify-content: center; flex-direction: column;
+}
+.le-mode-btn:hover { background-color: rgba(255, 255, 255, 0.14); }
+.le-mode-btn.le-active { background-color: rgb(46, 118, 214); }
+.le-mode-btn > Image { width: 20px; height: 20px; }
+.le-mode-btn > Label { font-size: 9px; margin: 0; padding: 0; color: rgb(225, 225, 225); -unity-text-align: middle-center; }
+.le-key { position: absolute; left: 4px; top: 2px; font-size: 8px; color: rgba(255, 255, 255, 0.45); }
+.le-more { width: 18px; height: 44px; margin: 1px 1px 1px 4px; border-width: 0; border-radius: 4px; background-color: transparent; }
+.le-more:hover { background-color: rgba(255, 255, 255, 0.14); }
+
+/* ---------- window ---------- */
+.le-banner { flex-direction: row; align-items: center; padding: 3px 8px; background-color: rgb(110, 76, 24); }
+.le-banner > Label { flex-grow: 1; }
+.le-window-split { flex-grow: 1; }
+
+/* ---------- catalog ---------- */
+.le-catalog { flex-grow: 1; padding: 4px; border-radius: 0; }
+.le-search { margin: 0 0 4px 0; }
+.le-cats { flex-grow: 1; }
+.le-cat {
+    flex-direction: row; align-items: center; height: 26px; padding: 0 6px; margin-bottom: 1px; border-radius: 3px;
+}
+.le-cat:hover { background-color: rgba(255, 255, 255, 0.08); }
+.le-cat.le-active { background-color: rgb(46, 118, 214); }
+.le-cat > Image { width: 16px; height: 16px; margin-right: 6px; }
+.le-cat-name { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-cat-count { color: rgba(255, 255, 255, 0.5); font-size: 10px; margin-left: 4px; }
+.le-hint { white-space: normal; color: rgb(190, 190, 190); font-size: 10px; padding: 4px; }
+
+/* ---------- palette ---------- */
+.le-palette { flex-grow: 1; padding: 6px 4px 4px 4px; border-radius: 0; }
+.le-palette-header { flex-direction: row; align-items: center; height: 20px; margin: 0 2px 4px 2px; }
+.le-palette-title { flex-grow: 1; -unity-font-style: bold; }
+.le-palette-size { width: 90px; margin: 0 6px; }
+.le-palette-scroll { flex-grow: 1; }
+/* Without align-content the wrapped rows stretch to fill the whole viewport height. */
+.le-palette-scroll #unity-content-container { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; }
+.le-tile {
+    align-self: flex-start;
+    margin: 2px; padding: 3px; border-width: 1px; border-radius: 3px; border-color: transparent;
+    background-color: rgba(255, 255, 255, 0.04); align-items: center;
+}
+.le-tile:hover { background-color: rgba(255, 255, 255, 0.12); }
+.le-tile.le-selected { border-color: rgb(90, 165, 255); background-color: rgba(60, 130, 230, 0.28); }
+.le-tile-label { font-size: 9px; color: rgb(190, 190, 190); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; -unity-text-align: middle-center; margin: 0; padding: 0; }
