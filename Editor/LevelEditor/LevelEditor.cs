@@ -65,6 +65,7 @@ namespace Greeny.Editor.LevelEditing
         {
             public string Guid, Path, Category;
             public GameObject Prefab;
+            public PaletteGroup Group; // null: a folder piece
         }
 
         private readonly List<Entry> _entries = new();
@@ -344,6 +345,22 @@ namespace Greeny.Editor.LevelEditing
         {
             Generation++;
             _entries.Clear();
+            foreach (PaletteGroup group in Profile.groups ?? Array.Empty<PaletteGroup>())
+            {
+                if (group == null || string.IsNullOrWhiteSpace(group.category)) continue;
+                string[] groupFolders = (group.folders ?? Array.Empty<string>())
+                    .Select(f => f.Trim().TrimEnd('/')).Where(AssetDatabase.IsValidFolder).ToArray();
+                if (groupFolders.Length == 0) continue;
+                foreach (string guid in AssetDatabase.FindAssets("t:Prefab", groupFolders))
+                {
+                    if (_entries.Any(e => e.Guid == guid)) continue;
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    if (!group.Accepts(prefab)) continue;
+                    _entries.Add(new Entry { Guid = guid, Path = path, Prefab = prefab, Category = group.category, Group = group });
+                }
+            }
+
             string[] folders = _folders.Split(';').Select(f => f.Trim().TrimEnd('/')).Where(AssetDatabase.IsValidFolder).ToArray();
             if (folders.Length > 0)
             {
@@ -445,6 +462,13 @@ namespace Greeny.Editor.LevelEditing
             index = index < 0 ? 0 : (index + p_delta + visible.Count) % visible.Count;
             SelectPiece(visible[index].Prefab);
         }
+
+        /// <summary>The profile group a palette piece came from (characters, pawns, ...), or null for folder pieces.</summary>
+        private PaletteGroup GroupOf(GameObject p_prefab) =>
+            p_prefab == null ? null : _entries.FirstOrDefault(e => e.Prefab == p_prefab)?.Group;
+
+        /// <summary>Pieces of a "singles only" group are never laid out in rows.</summary>
+        private bool PlacesSingly(GameObject p_prefab) => GroupOf(p_prefab) is { singlesOnly: true };
 
         private string CategoryOf(GameObject p_prefab)
         {

@@ -70,6 +70,25 @@ namespace Greeny.Editor.LevelEditing
             return scene.name + (env ? $" / {EnvironmentRoot} / {EditorRootName}" : " / " + FallbackRootName);
         }
 
+        /// <summary>
+        /// Scene root of the piece's palette group (e.g. '=== ACTORS ===' for characters) in the target scene, created
+        /// when missing; null when the piece has no group root (it goes under the Level Editor root).
+        /// </summary>
+        private Transform GroupSceneRoot(GameObject p_prefab)
+        {
+            PaletteGroup group = GroupOf(p_prefab);
+            if (group == null || string.IsNullOrWhiteSpace(group.sceneRoot)) return null;
+            string name = group.sceneRoot.Trim();
+            Scene scene = _parentOverride != null ? _parentOverride.gameObject.scene : SceneManager.GetActiveScene();
+            GameObject root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == name);
+            if (root != null) return root.transform;
+
+            root = new GameObject(name);
+            Undo.RegisterCreatedObjectUndo(root, "Create " + name);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            return root.transform;
+        }
+
         private static Transform FindOrCreateChild(Transform p_parent, string p_name, int p_layer)
         {
             Transform child = p_parent.Find(p_name);
@@ -94,7 +113,8 @@ namespace Greeny.Editor.LevelEditing
             Undo.SetCurrentGroupName(p_undoName);
             int group = Undo.GetCurrentGroup();
 
-            Transform parent = FindOrCreateChild(GetRoot(), p_category, p_specs[0].Group == null ? p_specs[0].Layer : -1);
+            Transform parent = GroupSceneRoot(p_specs[0].Prefab)
+                               ?? FindOrCreateChild(GetRoot(), p_category, p_specs[0].Group == null ? p_specs[0].Layer : -1);
             if (p_rootName != null)
             {
                 var root = new GameObject(p_rootName);
