@@ -253,11 +253,17 @@ namespace Greeny.EditorTools
                 _historyIndex = -1;
             }
 
-            if (_focusInput)
+            // Keep typing focus while open: Enter (or a click on the output/popup) must never drop out of the field.
+            // Only on Layout/Repaint: focusing during the KeyDown pass that Submit consumed doesn't stick.
+            if (e.type is EventType.Layout or EventType.Repaint)
             {
-                GUI.FocusControl(InputControlName);
-                _focusInput = false;
-                _moveCaretToEnd = true;
+                bool focused = GUI.GetNameOfFocusedControl() == InputControlName;
+                if (_focusInput || !focused)
+                {
+                    if (!focused) GUI.FocusControl(InputControlName);
+                    _focusInput = false;
+                    _moveCaretToEnd = true;
+                }
             }
 
             if (_moveCaretToEnd && GUI.GetNameOfFocusedControl() == InputControlName)
