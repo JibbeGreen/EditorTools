@@ -61,7 +61,9 @@ namespace Greeny.Editor.LevelEditing
             float radius = Mathf.Max(0.1f, b.extents.magnitude);
             bool flat = b.size.y < 0.25f * Mathf.Max(b.size.x, b.size.z); // floor/ceiling tiles: look more from above
             bool ceiling = p_prefab.name.Contains("Ceiling");                  // faces down: look from below
-            Quaternion rot = Quaternion.Euler(ceiling ? -50f : flat ? 55f : 22f, 32f, 0f); // from the front (-z), slightly left
+            // Pieces face -z (the side walls face); rigged prefabs are characters, which look along +z.
+            bool character = p_prefab.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
+            Quaternion rot = Quaternion.Euler(ceiling ? -50f : flat ? 55f : 22f, character ? 212f : 32f, 0f); // from the front, slightly left
 
             Camera cam = s_renderer.camera;
             cam.fieldOfView = 30f;
@@ -81,10 +83,7 @@ namespace Greeny.Editor.LevelEditing
             s_renderer.BeginStaticPreview(new Rect(0f, 0f, Size, Size));
             foreach (Renderer renderer in p_prefab.GetComponentsInChildren<Renderer>(true))
             {
-                Mesh mesh = renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh
-                    : renderer.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
-                if (mesh == null || !renderer.enabled) continue;
-                Matrix4x4 matrix = p_prefab.transform.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+                if (!renderer.enabled || !info.TryGetPart(renderer, out Mesh mesh, out Matrix4x4 matrix)) continue;
                 Material[] materials = renderer.sharedMaterials;
                 for (int sub = 0; sub < mesh.subMeshCount; sub++)
                 {
