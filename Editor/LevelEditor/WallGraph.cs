@@ -19,6 +19,8 @@ namespace Greeny.Editor.LevelEditing
         public int Count;
         public float U;              // unscaled step (local x)
         public float MinX;           // prefab bounds min x (local, unscaled)
+        public float Bottom, Top;    // world Y extent of the row
+        public bool Tier;            // sits on top of another run or opening (an upper wall row)
 
         public float Scale => T.localScale.x;
         public float PerpOf(Vector3 p) => AlongX ? p.z : p.x;
@@ -31,6 +33,7 @@ namespace Greeny.Editor.LevelEditing
         public Vector3 P;            // where the two wall lines cross
         public bool Convex;
         public Vector3 N1, N2;       // normals of the two walls the corner joins (local -z and local +x)
+        public float Bottom, Top;    // world Y extent
 
         /// <summary>Direction (from the crossing) in which the arm for a wall with this normal extends.</summary>
         public Vector3 ArmDir(Vector3 p_normal)
@@ -48,6 +51,7 @@ namespace Greeny.Editor.LevelEditing
         public ArrayModifier[] Mods;
         public Vector3[] Steps;      // local offsets per modifier
         public float MinX, MaxX, MinZ, MaxZ; // world footprint
+        public float Y => T.position.y;
     }
 
     /// <summary>A floor/ceiling edge that lies on a moving wall line.</summary>
@@ -78,6 +82,8 @@ namespace Greeny.Editor.LevelEditing
         public readonly List<WallCorner> Corners = new();
         public readonly List<Transform> Pieces = new();
         public readonly List<Transform> Cutters = new();
+        public readonly List<Transform> Tiers = new();     // upper-row runs and corners stacked on this chain
+        public readonly List<WallRun> TierRuns = new();
         public readonly List<WallPartner> Partners = new();
         public readonly List<FillEdge> Fills = new();
         public string Error;
@@ -99,7 +105,7 @@ namespace Greeny.Editor.LevelEditing
     /// Derived connectivity of the walls in the open scene (nothing is stored): runs as segments, the corners
     /// joining them, back-to-back twins, openings, and the floors/ceilings that touch a wall line.
     /// </summary>
-    internal static class WallGraph
+    internal static partial class WallGraph
     {
         public const float LineTol = 0.2f, JointTol = 0.35f, CornerReach = 1.3f, MinOverlap = 0.3f;
         private const float MaxGap = 4f;
@@ -110,6 +116,9 @@ namespace Greeny.Editor.LevelEditing
         private static readonly List<WallCorner> s_corners = new();
         private static readonly List<WallFill> s_fills = new();
         private static readonly List<Transform> s_pieces = new();
+        private static readonly List<Bounds> s_pieceBounds = new();
+        private static readonly List<WallCorner> s_cornerTiers = new();
+        private static readonly List<Transform> s_lights = new();
         private static readonly List<Transform> s_cutters = new();
         private static bool s_dirty = true, s_hooked;
         private static Scene s_scene;
@@ -146,6 +155,7 @@ namespace Greeny.Editor.LevelEditing
         private static void Scan()
         {
             s_runs.Clear(); s_corners.Clear(); s_fills.Clear(); s_pieces.Clear(); s_cutters.Clear();
+            s_pieceBounds.Clear(); s_cornerTiers.Clear(); s_lights.Clear();
             LevelEditorProfile profile = LevelEditorProfile.Active;
             int wallLayer = LevelEditor.WallLayer;
 
@@ -161,13 +171,69 @@ namespace Greeny.Editor.LevelEditing
 
             foreach (Transform t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
             {
-                if (t.gameObject.scene != s_scene || t.gameObject.layer != wallLayer || IsGenerated(t)) continue;
+                if (t.gameObject.scene != s_scene) continue;
+                if (t.name.Contains("Light") && !IsGenerated(t) &&
+                    (t.GetComponent<ArrayModifier>() != null || PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)))
+                    s_lights.Add(t);
+                if (t.gameObject.layer != wallLayer || IsGenerated(t)) continue;
                 if (t.GetComponent<ArrayModifier>() != null || !PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)) continue;
-                if (!TryAddCorner(t, profile)) s_pieces.Add(t);
+                if (TryAddCorner(t, profile)) continue;
+                s_pieces.Add(t);
+                s_pieceBounds.Add(WorldBounds(t));
             }
 
             foreach (BooleanModifier cutter in Object.FindObjectsByType<BooleanModifier>(FindObjectsSortMode.None))
                 if (cutter.gameObject.scene == s_scene) s_cutters.Add(cutter.transform);
+
+            ClassifyTiers();
+        }
+
+        private static Bounds WorldBounds(Transform p_t)
+        {
+            var b = new Bounds(p_t.position, Vector3.zero);
+            bool any = false;
+            foreach (Renderer r in p_t.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) { b = r.bounds; any = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            return b;
+        }
+
+        /// <summary>
+        /// Upper wall rows: a run that stands on another run, or on an opening piece, of the same wall line. Tier
+        /// corners are taken out of the corner list so chains and rooms only ever see the lowest corner.
+        /// </summary>
+        private static void ClassifyTiers()
+        {
+            const float tol = 0.15f;
+            foreach (WallRun r in s_runs)
+            {
+                foreach (WallRun o in s_runs)
+                {
+                    if (o == r || o.AlongX != r.AlongX || Mathf.Abs(o.Line - r.Line) > LineTol || Vector3.Dot(o.Normal, r.Normal) < 0.5f) continue;
+                    if (Mathf.Abs(o.Top - r.Bottom) <= tol && Mathf.Min(o.Hi, r.Hi) - Mathf.Max(o.Lo, r.Lo) >= MinOverlap) { r.Tier = true; break; }
+                }
+                if (r.Tier) continue;
+                for (int i = 0; i < s_pieces.Count; i++)
+                {
+                    Bounds b = s_pieceBounds[i];
+                    float perp = r.AlongX ? b.center.z : b.center.x;
+                    float lo = r.AlongX ? b.min.x : b.min.z, hi = r.AlongX ? b.max.x : b.max.z;
+                    if (Mathf.Abs(perp - r.Line) <= 0.3f && Mathf.Abs(b.max.y - r.Bottom) <= tol && Mathf.Min(hi, r.Hi) - Mathf.Max(lo, r.Lo) >= MinOverlap) { r.Tier = true; break; }
+                }
+            }
+
+            var tiers = new List<WallCorner>();
+            foreach (WallCorner c in s_corners)
+                foreach (WallCorner o in s_corners)
+                {
+                    if (o == c || Mathf.Abs(o.Top - c.Bottom) > tol || Mathf.Abs(o.P.x - c.P.x) > 0.2f || Mathf.Abs(o.P.z - c.P.z) > 0.2f) continue;
+                    if (Vector3.Dot(o.N1, c.N1) < 0.99f || Vector3.Dot(o.N2, c.N2) < 0.99f) continue;
+                    tiers.Add(c);
+                    break;
+                }
+            foreach (WallCorner c in tiers) { s_corners.Remove(c); s_cornerTiers.Add(c); }
         }
 
         private static bool Axis(Vector3 p_v, out bool p_x, out float p_sign)
@@ -199,6 +265,8 @@ namespace Greeny.Editor.LevelEditing
             float end = start + sign * p_mod.Count * stepWorld.magnitude;
             run.Lo = Mathf.Min(start, end);
             run.Hi = Mathf.Max(start, end);
+            run.Bottom = t.position.y + b.min.y * t.localScale.y;
+            run.Top = t.position.y + b.max.y * t.localScale.y;
             s_runs.Add(run);
         }
 
@@ -237,9 +305,11 @@ namespace Greeny.Editor.LevelEditing
             Quaternion rot = p_t.rotation;
             Vector3 n1 = rot * Vector3.back, n2 = rot * Vector3.right;
             if (Mathf.Abs(n1.y) > 0.01f || Mathf.Abs(n2.y) > 0.01f) return true; // a corner, but not one we can reason about
+            Bounds cb = PieceInfo.Get(source).Bounds;
             s_corners.Add(new WallCorner
             {
                 T = p_t, Convex = outer, N1 = n1, N2 = n2,
+                Bottom = p_t.position.y + cb.min.y * p_t.localScale.y, Top = p_t.position.y + cb.max.y * p_t.localScale.y,
                 P = p_t.position + rot * (outer ? OuterLinesLocal : InnerLinesLocal),
             });
             return true;
@@ -273,10 +343,11 @@ namespace Greeny.Editor.LevelEditing
         internal static WallChain BuildChain(WallRun p_seed)
         {
             Refresh(p_seed.T.gameObject.scene);
+            p_seed = BaseOf(p_seed);
             var chain = new WallChain { AlongX = p_seed.AlongX, Line = p_seed.Line, Normal = p_seed.Normal, Y = p_seed.T.position.y };
             var onLine = new List<WallRun>();
             foreach (WallRun r in s_runs)
-                if (r.AlongX == p_seed.AlongX && Mathf.Abs(r.Line - p_seed.Line) <= LineTol) onLine.Add(r);
+                if (r.AlongX == p_seed.AlongX && Mathf.Abs(r.Line - p_seed.Line) <= LineTol && !r.Tier) onLine.Add(r);
 
             var groups = new List<List<WallRun>>();
             AddGroup(p_seed);
@@ -301,6 +372,7 @@ namespace Greeny.Editor.LevelEditing
             chain.Lo = lo;
             chain.Hi = hi;
             CollectAttachments(chain, onLine);
+            CollectTiers(chain);
             return chain;
 
             void Extents(ref float p_lo, ref float p_hi)
@@ -349,6 +421,65 @@ namespace Greeny.Editor.LevelEditing
                     }
                 }
             }
+        }
+
+        /// <summary>The lowest run of the stack an upper row belongs to (the run itself when it is not stacked).</summary>
+        private static WallRun BaseOf(WallRun p_run)
+        {
+            for (int guard = 0; guard < 16 && p_run.Tier; guard++)
+            {
+                WallRun below = null;
+                foreach (WallRun o in s_runs)
+                {
+                    if (o == p_run || o.AlongX != p_run.AlongX || Mathf.Abs(o.Line - p_run.Line) > LineTol || Vector3.Dot(o.Normal, p_run.Normal) < 0.5f) continue;
+                    if (Mathf.Abs(o.Top - p_run.Bottom) <= 0.15f && Mathf.Min(o.Hi, p_run.Hi) - Mathf.Max(o.Lo, p_run.Lo) >= MinOverlap) { below = o; break; }
+                }
+                if (below == null) break;
+                p_run = below;
+            }
+            return p_run;
+        }
+
+        /// <summary>Upper rows stacked on the chain's runs and openings, plus the corner copies above its corners.</summary>
+        private static void CollectTiers(WallChain p_chain)
+        {
+            var supports = new List<(float Top, float Lo, float Hi)>();
+            foreach (WallRun r in p_chain.Runs) supports.Add((r.Top, r.Lo, r.Hi));
+            foreach (Transform piece in p_chain.Pieces)
+            {
+                int i = s_pieces.IndexOf(piece);
+                if (i < 0) continue;
+                Bounds b = s_pieceBounds[i];
+                supports.Add((b.max.y, p_chain.AlongX ? b.min.x : b.min.z, p_chain.AlongX ? b.max.x : b.max.z));
+            }
+
+            bool grew = true;
+            while (grew)
+            {
+                grew = false;
+                foreach (WallRun r in s_runs)
+                {
+                    if (!r.Tier || p_chain.TierRuns.Contains(r) || r.AlongX != p_chain.AlongX || Mathf.Abs(r.Line - p_chain.Line) > LineTol) continue;
+                    float mid = (r.Lo + r.Hi) * 0.5f;
+                    if (mid < p_chain.Lo - 0.1f || mid > p_chain.Hi + 0.1f) continue;
+                    bool supported = false;
+                    foreach ((float top, float lo, float hi) in supports)
+                        if (Mathf.Abs(top - r.Bottom) <= 0.15f && Mathf.Min(hi, r.Hi) - Mathf.Max(lo, r.Lo) >= MinOverlap) { supported = true; break; }
+                    if (!supported) continue;
+                    p_chain.TierRuns.Add(r);
+                    p_chain.Tiers.Add(r.T);
+                    supports.Add((r.Top, r.Lo, r.Hi));
+                    grew = true;
+                }
+            }
+
+            foreach (WallCorner t in s_cornerTiers)
+                foreach (WallCorner c in p_chain.Corners)
+                    if (Mathf.Abs(t.P.x - c.P.x) <= 0.2f && Mathf.Abs(t.P.z - c.P.z) <= 0.2f && Vector3.Dot(t.N1, c.N1) > 0.99f && Vector3.Dot(t.N2, c.N2) > 0.99f)
+                    {
+                        p_chain.Tiers.Add(t.T);
+                        break;
+                    }
         }
 
         private static bool HasPieceBetween(float p_line, bool p_alongX, float p_a, float p_b)
@@ -472,7 +603,7 @@ namespace Greeny.Editor.LevelEditing
         {
             foreach (WallRun r in s_runs)
             {
-                if (r.AlongX != p_chain.AlongX || p_ignore.Contains(r) || Mathf.Abs(r.Line - p_line) > LineTol) continue;
+                if (r.Tier || r.AlongX != p_chain.AlongX || p_ignore.Contains(r) || Mathf.Abs(r.Line - p_line) > LineTol) continue;
                 if (Mathf.Min(r.Hi, p_chain.Hi) - Mathf.Max(r.Lo, p_chain.Lo) > MinOverlap) return r;
             }
             return null;

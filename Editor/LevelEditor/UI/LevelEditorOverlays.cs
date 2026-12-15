@@ -47,6 +47,7 @@ namespace Greeny.Editor.LevelEditing
     {
         private VisualElement _root;
         private readonly List<Button> _buttons = new();
+        private Button _physicsButton;
 
         public float ContentWidth => _root != null && _root.layout.width > 10f ? _root.layout.width : 340f;
 
@@ -68,6 +69,15 @@ namespace Greeny.Editor.LevelEditing
                 _buttons.Add(button);
                 _root.Add(button);
             }
+
+            _physicsButton = new Button(() => LevelEditor.Instance.UsePhysics = !LevelEditor.Instance.UsePhysics)
+            {
+                tooltip = "Physics: moved pieces collide with the level and shove props (Select mode). G drops the selection.",
+            };
+            _physicsButton.AddToClassList("le-mode-btn");
+            _physicsButton.Add(new Image { image = EditorGUIUtility.IconContent("Rigidbody Icon").image, scaleMode = ScaleMode.ScaleToFit });
+            _physicsButton.Add(new Label("Physics"));
+            _root.Add(_physicsButton);
 
             var more = new Button(ShowMenu) { text = "⋮", tooltip = "Palette window, layout and profile" };
             more.AddToClassList("le-more");
@@ -96,6 +106,9 @@ namespace Greeny.Editor.LevelEditing
             if (_root == null) return;
             int mode = (int)LevelEditor.Instance.CurrentMode;
             for (int i = 0; i < _buttons.Count; i++) _buttons[i].EnableInClassList("le-active", i == mode);
+            if (_physicsButton == null) return;
+            _physicsButton.style.display = mode == (int)LevelEditor.Mode.Select ? DisplayStyle.Flex : DisplayStyle.None;
+            _physicsButton.EnableInClassList("le-active", LevelEditor.Instance.UsePhysics);
         }
     }
 

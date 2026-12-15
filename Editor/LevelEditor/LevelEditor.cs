@@ -485,7 +485,7 @@ namespace Greeny.Editor.LevelEditing
         private static string PieceKey(GameObject p_prefab, string p_field) =>
             Pref + "piece." + AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(p_prefab)) + "." + p_field;
 
-        private static bool IsCeilingTile(GameObject p) =>
+        internal static bool IsCeilingTile(GameObject p) =>
             p.name.Contains(Profile.ceilingNameToken) && (string.IsNullOrEmpty(Profile.ceilingExcludeToken) || !p.name.Contains(Profile.ceilingExcludeToken));
 
         private float PieceY(GameObject p) => p == null ? 0f : LevelPrefs.GetFloat(PieceKey(p, "y"), IsCeilingTile(p) ? _ceilingHeight : 0f);

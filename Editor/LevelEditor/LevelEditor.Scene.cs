@@ -83,6 +83,7 @@ namespace Greeny.Editor.LevelEditing
             if (_hasCursor)
             {
                 Vector3 raw = ray.GetPoint(distance);
+                _cursorRaw = raw;
                 _cursor = _free ? raw : SnapXZ(raw);
                 _cursor.y = BaseY;
             }
@@ -144,7 +145,7 @@ namespace Greeny.Editor.LevelEditing
                     break;
 
                 case EventType.KeyDown when e.keyCode == KeyCode.Escape:
-                    if (_dragging || _moving || LevelEditorExtensions.IsDragging)
+                    if (_dragging || _moving || PhysicsMoving || LevelEditorExtensions.IsDragging)
                     {
                         CancelDrag();
                         GUIUtility.hotControl = 0;
@@ -341,6 +342,16 @@ namespace Greeny.Editor.LevelEditing
             return spec;
         }
 
+        /// <summary>World tile size (x, z) a fill of <paramref name="p_prefab"/> steps by at yaw 0; zero when there is none.</summary>
+        private static Vector2 FillTile(GameObject p_prefab)
+        {
+            if (p_prefab == null) return Vector2.zero;
+            float spacing = PieceStep(p_prefab);
+            if (spacing > 0f) return new Vector2(spacing, spacing);
+            Bounds b = PieceInfo.Get(p_prefab).Bounds;
+            return new Vector2(PieceInfo.SnapLength(b.size.x), PieceInfo.SnapLength(b.size.z));
+        }
+
         /// <summary>Tiles the rectangle spanned from <paramref name="p_a"/> towards <paramref name="p_b"/> (counted in whole tiles from a).</summary>
         private Spec FillSpec(GameObject p_prefab, float p_yaw, Vector3 p_a, Vector3 p_b, float p_y)
         {
@@ -386,6 +397,20 @@ namespace Greeny.Editor.LevelEditing
             float z0 = Mathf.Min(p_a.z, p_b.z), z1 = Mathf.Max(p_a.z, p_b.z);
             if (x1 - x0 < g) x1 = x0 + g;
             if (z1 - z0 < g) z1 = z0 + g;
+
+            // Floors and ceilings tile in whole pieces while walls stretch: size the room in whole tiles (growing away
+            // from where the drag started) so the walls, floor and ceiling all meet.
+            Vector2 tile = Vector2.Max(FillTile(_kitFloor), _roomCeiling ? FillTile(_kitCeiling) : Vector2.zero);
+            if (tile.x > 0.01f)
+            {
+                float w = Mathf.Max(1, Mathf.CeilToInt((x1 - x0) / tile.x - 0.02f)) * tile.x;
+                if (p_a.x <= p_b.x) x1 = x0 + w; else x0 = x1 - w;
+            }
+            if (tile.y > 0.01f)
+            {
+                float d = Mathf.Max(1, Mathf.CeilToInt((z1 - z0) / tile.y - 0.02f)) * tile.y;
+                if (p_a.z <= p_b.z) z1 = z0 + d; else z0 = z1 - d;
+            }
             p_name = $"Room {x1 - x0:0.##}×{z1 - z0:0.##} ({x0:0.##}, {z0:0.##})";
 
             var lo = new Vector3(x0, 0f, z0);
@@ -407,6 +432,10 @@ namespace Greeny.Editor.LevelEditing
 
             bool corners = _roomCorners && _kitInnerCorner != null;
             float t = corners ? InnerArm : 0f;
+            // Taller than one wall: stack rows, the top one scaled in Y to meet the ceiling (as CeilingMove does).
+            float rowHeight = Mathf.Max(0.5f, PieceInfo.Get(_kitWall).Bounds.size.y);
+            int rows = _roomCeiling ? Mathf.Max(1, CeilingMove.RowsFor(_ceilingHeight, rowHeight, out _)) : 1;
+            float topScale = rows > 1 ? CeilingMove.RowsFor(_ceilingHeight, rowHeight, out float s) > 0 ? s : 1f : 1f;
             int wallLayer = WallLayer;
 
             // Each wall runs so local -z (its face) points into the room.
@@ -432,13 +461,16 @@ namespace Greeny.Editor.LevelEditing
                 int count = Mathf.Max(1, Mathf.RoundToInt(p_length / step));
                 float scale = p_length / (count * step);
                 Vector3 pivot = p_from - p_dir * (info.Bounds.min.x * scale);
-                pivot.y = BaseY;
-                specs.Add(new Spec
+                for (int row = 1; row <= rows; row++)
                 {
-                    Prefab = _kitWall, Name = p_side, Position = pivot, Rotation = RunRotation(p_dir),
-                    Scale = new Vector3(scale, 1f, 1f), Array = true, Offset1 = new Vector3(step, 0f, 0f), Count1 = count,
-                    Layer = wallLayer, Group = "Walls",
-                });
+                    pivot.y = BaseY + (row - 1) * rowHeight;
+                    specs.Add(new Spec
+                    {
+                        Prefab = _kitWall, Name = row == 1 ? p_side : $"{p_side} (Row {row})", Position = pivot, Rotation = RunRotation(p_dir),
+                        Scale = new Vector3(scale, row == rows ? topScale : 1f, 1f), Array = true, Offset1 = new Vector3(step, 0f, 0f), Count1 = count,
+                        Layer = wallLayer, Group = "Walls",
+                    });
+                }
             }
 
             void AddCorner(string p_label, Vector3 p_point, Vector3 p_normalA, Vector3 p_normalB)
@@ -456,12 +488,15 @@ namespace Greeny.Editor.LevelEditing
                     }
                 }
                 Vector3 pivot = p_point - rot * InnerLinesLocal;
-                pivot.y = BaseY;
-                specs.Add(new Spec
+                for (int row = 1; row <= rows; row++)
                 {
-                    Prefab = _kitInnerCorner, Name = "Inner Corner " + p_label, Position = pivot, Rotation = rot,
-                    Layer = wallLayer, Group = "Walls",
-                });
+                    pivot.y = BaseY + (row - 1) * rowHeight;
+                    specs.Add(new Spec
+                    {
+                        Prefab = _kitInnerCorner, Name = row == 1 ? "Inner Corner " + p_label : $"Inner Corner {p_label} (Row {row})", Position = pivot, Rotation = rot,
+                        Scale = new Vector3(1f, row == rows ? topScale : 1f, 1f), Layer = wallLayer, Group = "Walls",
+                    });
+                }
             }
         }
 
