@@ -1,3 +1,4 @@
+using Greeny.Editor.PhysicsPlacement;
 using UnityEditor;
 using UnityEditor.EditorTools;
 using UnityEditor.ShortcutManagement;
@@ -34,11 +35,15 @@ namespace Greeny.Editor.LevelEditing
             // Registered once per domain load. RegisterContext adds a tool-level context, which wins over global
             // bindings such as R (Scale tool) while it is active.
             ShortcutManager.RegisterContext(s_context);
+            // Share the physics Drop shortcut (G) while this tool is active, and drop what Select mode has selected.
+            PhysicsPlacementHooks.ExternalActive = () => LevelEditor.Painting;
+            PhysicsPlacementHooks.TargetProvider = () => LevelEditor.Painting ? LevelEditor.Instance.DropTargets() : null;
             AssemblyReloadEvents.beforeAssemblyReload += () => ShortcutManager.UnregisterContext(s_context);
             SceneView.duringSceneGui += view =>
             {
                 LevelEditor.DrawArrayHandles();
                 LevelEditor.DrawWallArrows();
+                LevelEditor.DrawCeilingArrows();
                 LevelEditorLayout.Tick(view);
             };
         }

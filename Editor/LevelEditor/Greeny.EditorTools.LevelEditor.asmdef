@@ -3,7 +3,8 @@
     "rootNamespace": "Greeny.Editor.LevelEditing",
     "references": [
         "Greeny.Utils.Modifiers",
-        "Greeny.Utils.Modifiers.Editor"
+        "Greeny.Utils.Modifiers.Editor",
+        "Greeny.EditorTools.PhysicsPlacement"
     ],
     "includePlatforms": [
         "Editor"

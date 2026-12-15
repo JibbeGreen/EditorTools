@@ -1,6 +1,6 @@
 {
     "name": "com.greeny.editortools",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "displayName": "Greeny Editor Tools",
     "description": "Editor-only tools by Greeny: scene switcher toolbar dropdown (driven by scene groups when Greeny Scene Management is installed) and an in-game developer console (F1 in play mode), a Scene view level editor for modular pieces, and a Character Designer window for creating and editing character prefabs (appearance, stats, abilities, loadout, voice, AI) around a 3D preview stage.",
     "unity": "6000.6",
