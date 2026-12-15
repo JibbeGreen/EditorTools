@@ -48,11 +48,13 @@ namespace Greeny.Editor.LevelEditing
 
             foreach (WallRun r in p_chain.Runs) plan.Moves.Add(r.T);
             foreach (WallCorner c in p_chain.Corners) plan.Moves.Add(c.T);
+            plan.Moves.AddRange(p_chain.Tiers);
             plan.Moves.AddRange(p_chain.Pieces);
             plan.Moves.AddRange(p_chain.Cutters);
 
             // Neighbouring walls grow or shrink at the end that touches the moving line.
             var ignore = new HashSet<WallRun>(p_chain.Runs);
+            foreach (WallRun t in p_chain.TierRuns) ignore.Add(t);
             foreach (WallPartner p in p_chain.Partners)
             {
                 ignore.Add(p.Run);
@@ -123,34 +125,21 @@ namespace Greeny.Editor.LevelEditing
                 Vector3 s = r.Run.T.localScale;
                 s.x = r.Scale;
                 r.Run.T.localScale = s;
-                SetCount(r.Run.Mod, r.Count);
+                ArrayOps.SetCount(r.Run.Mod, r.Count);
             }
             foreach (WallMovePlan.FillOp f in p_plan.Fills)
             {
                 Undo.RecordObject(f.Fill.T, "Move Wall");
                 f.Fill.T.position = f.Position;
-                SetCount(f.Fill.Mods[f.ModIndex], f.Count);
+                ArrayOps.SetCount(f.Fill.Mods[f.ModIndex], f.Count);
             }
 
             var rebuilt = new HashSet<ArrayModifier>();
-            foreach (WallMovePlan.Resize r in p_plan.Resizes) Rebuild(r.Run.T, rebuilt);
-            foreach (WallMovePlan.FillOp f in p_plan.Fills) Rebuild(f.Fill.T, rebuilt);
+            foreach (WallMovePlan.Resize r in p_plan.Resizes) ArrayOps.Rebuild(r.Run.T, rebuilt);
+            foreach (WallMovePlan.FillOp f in p_plan.Fills) ArrayOps.Rebuild(f.Fill.T, rebuilt);
 
             Undo.CollapseUndoOperations(group);
             WallGraph.MarkDirty();
-        }
-
-        private static void SetCount(ArrayModifier p_mod, int p_count)
-        {
-            var so = new SerializedObject(p_mod);
-            so.FindProperty("_count").intValue = p_count;
-            so.ApplyModifiedProperties();
-        }
-
-        private static void Rebuild(Transform p_t, HashSet<ArrayModifier> p_done)
-        {
-            ArrayModifier first = p_t.GetComponent<ArrayModifier>();
-            if (first != null && p_done.Add(first)) first.Rebuild();
         }
     }
 }

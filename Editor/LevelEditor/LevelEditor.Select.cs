@@ -77,6 +77,7 @@ namespace Greeny.Editor.LevelEditing
             _moveRecorded = false;
             _moveGroup = -1;
             _moveStart = _cursor;
+            _moveStartRaw = _cursorRaw;
             _moveTargets.Clear();
             _moveOrigins.Clear();
             foreach (Transform t in selection)
@@ -100,6 +101,7 @@ namespace Greeny.Editor.LevelEditing
         private void UpdateMove()
         {
             if (!_hasCursor) return;
+            if (UsePhysics && UpdatePhysicsMove()) return;
             Vector3 delta = _cursor - _moveStart;
             delta.y = 0f;
             if (delta.sqrMagnitude < 1e-6f && !_moveRecorded) return;
@@ -136,6 +138,7 @@ namespace Greeny.Editor.LevelEditing
         /// <summary>Ends a drag-move: the detach and the move undo together.</summary>
         private void EndMove()
         {
+            EndPhysicsMove();
             if (_moveGroup >= 0) Undo.CollapseUndoOperations(_moveGroup);
             _moveGroup = -1;
             _moving = false;
@@ -143,6 +146,7 @@ namespace Greeny.Editor.LevelEditing
 
         private void CancelMove()
         {
+            CancelPhysicsMove();
             if (_moving && _moveRecorded)
                 for (int i = 0; i < _moveTargets.Count; i++)
                     if (_moveTargets[i] != null) _moveTargets[i].position = _moveOrigins[i];
@@ -236,6 +240,7 @@ namespace Greeny.Editor.LevelEditing
                 Undo.RecordObjects(_moveTargets.Where(t => t != null).ToArray(), "Move Pieces");
                 _moveRecorded = true;
             }
+            if (UsePhysics && ApplyPhysicsGizmoMove(p_raw)) return;
             for (int i = 0; i < _moveTargets.Count; i++)
                 if (_moveTargets[i] != null) _moveTargets[i].position = _moveOrigins[i] + delta;
         }
@@ -260,6 +265,7 @@ namespace Greeny.Editor.LevelEditing
 
         internal void EndGizmoMove()
         {
+            EndPhysicsMove();
             _gizmoMoving = false;
             if (_moveGroup >= 0) Undo.CollapseUndoOperations(_moveGroup);
             _moveGroup = -1;
@@ -399,10 +405,15 @@ namespace Greeny.Editor.LevelEditing
             {
                 if (targets.Count == 0)
                     EditorGUILayout.LabelField("Click a piece or run in the Scene view (double-click: one piece of a run). Drag to move, Shift/Ctrl+click to add. Then click a palette piece to swap it.", EditorStyles.wordWrappedMiniLabel);
-                else if (targets.Count == 1 && !IsRunPiece(targets[0])) DrawSingleSelection(targets[0]);
+                else if (targets.Count == 1 && !IsRunPiece(targets[0]))
+                {
+                    DrawSingleSelection(targets[0]);
+                    DrawCeilingHeightField();
+                }
                 else if (targets.Count == 1) EditorGUILayout.LabelField($"{targets[0].name} in run '{targets[0].GetComponent<ArrayModifierElement>().Owner.name}'", EditorStyles.miniLabel);
 
                 DrawPieceToolsGUI(targets);
+                DrawPhysicsGUI(targets);
 
                 using (new EditorGUI.DisabledScope(targets.Count == 0))
                 {

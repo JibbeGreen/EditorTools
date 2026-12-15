@@ -178,7 +178,7 @@ namespace Greeny.Editor.LevelEditing
         }
 
         /// <summary>New modifier on <paramref name="p_go"/> with <paramref name="p_source"/>'s settings but its own count.</summary>
-        private static ArrayModifier CloneArray(GameObject p_go, ArrayModifier p_source, int p_count)
+        internal static ArrayModifier CloneArray(GameObject p_go, ArrayModifier p_source, int p_count)
         {
             var array = Undo.AddComponent<ArrayModifier>(p_go);
             var from = new SerializedObject(p_source);

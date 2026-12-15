@@ -1,3 +1,17 @@
+## \[Unreleased]
+
+### Level Editor
+
+* **Ceiling height**: select a ceiling in Select mode and drag its up/down arrows (Ctrl for 1 cm steps) or type a **Ceiling Height** in the Selection panel. Raising adds rows of walls and corners on top of the existing ones, with the top row scaled in Y to meet the ceiling; lowering removes or squashes them. Walls get a row above doors and windows, lights and cutters at ceiling height move with it, and it is refused below a door or into another floor. One undo step.
+* Pushing a wall now carries its upper rows along, and partner walls resize on every row.
+* Room mode stacks rows when **Ceiling Height** is taller than one wall.
+* **Physics toggle** in the mode bar (Select mode): moving pieces with the gizmo or by dragging uses physics, so they can't pass through walls or floors and they shove props out of the way. **Drop** (button or **G**; **Shift+G** keeps them upright) lets the selection fall and settle on what is below; Esc reverts. Layout (Wall/Ground layers, runs, pawns) is solid; other props are pushable.
+
+### Physics Placement
+
+* New standalone assembly `Greeny.EditorTools.PhysicsPlacement` (no Level Editor dependency): a **Physics Placement** Scene view tool (drag the selection with collisions, Drop button, Push, Keep Upright, radius) plus **Tools/Greeny/Physics Placement/Drop Selection**. The simulation runs on proxies in a preview scene with its own stepped physics world, so scene objects and prefabs are never given colliders or rigidbodies, and global physics and time settings are untouched. Objects without colliders get temporary convex hulls. One undo step per drag or drop.
+* Settings (`UserSettings/Greeny/PhysicsPlacement.asset`): radius, push, gravity, settle threshold, max push size, static layers and obstacle component types.
+
 ## \[3.3.0] - 2026-12-10
 
 ### Character Designer
