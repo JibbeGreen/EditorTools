@@ -230,6 +230,7 @@ namespace Greeny.Editor.CharacterDesigning.Actors
     }
 
     /// <summary>Plays clips in the editor through UnityEditor.AudioUtil (internal).</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal static class AudioPreview
     {
         private static readonly Type s_audioUtil = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");

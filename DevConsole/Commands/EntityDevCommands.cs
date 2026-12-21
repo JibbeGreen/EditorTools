@@ -27,6 +27,7 @@ namespace Greeny.EditorTools
     /// <c>@t</c> whoever is under the crosshair, <c>@r</c> someone random, or a name ("guard", or "guard*" for every match).
     /// </para>
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal static class EntityDevCommands
     {
         private const string TargetHelp = "Target: @p player (default), @e all, @o all but player, @n nearest, @t crosshair, @r random, or a name (name* = every match).";

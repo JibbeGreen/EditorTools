@@ -18,6 +18,7 @@ namespace Greeny.Editor
     /// </para>
     /// </summary>
     [InitializeOnLoad]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SceneSwitcher
     {
         /// <summary>Main toolbar element id; the toolbar's context menu shows/hides it under this path.</summary>
