@@ -1,3 +1,4 @@
+#if !GREENY_UNITYUTILS_LOCK_INSPECTOR // com.gitamend.unityutils already binds Edit/Toggle Inspector Lock %l
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -67,3 +68,4 @@ namespace Greeny.Editor
         }
     }
 }
+#endif

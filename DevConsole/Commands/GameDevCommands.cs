@@ -14,6 +14,7 @@ namespace Greeny.EditorTools
     /// <summary>
     /// Abel's Eleven commands for the F1 developer console (com.greeny.editortools). Editor only.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal static class GameDevCommands
     {
         // Domain reload is disabled in this project: statics survive play sessions unless reset here.

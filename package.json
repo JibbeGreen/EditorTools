@@ -1,8 +1,8 @@
 {
     "name": "com.greeny.editortools",
-    "version": "3.4.0",
+    "version": "3.5.0",
     "displayName": "Greeny Editor Tools",
-    "description": "Editor-only tools by Greeny: scene switcher toolbar dropdown (driven by scene groups when Greeny Scene Management is installed) and an in-game developer console (F1 in play mode), a Scene view level editor for modular pieces, and a Character Designer window for creating and editing character prefabs (appearance, stats, abilities, loadout, voice, AI) around a 3D preview stage.",
+    "description": "Editor-only tools by Greeny: scene switcher toolbar dropdown (driven by scene groups when Greeny Scene Management is installed) and an in-game developer console (F1 in play mode), a Scene view level editor for modular pieces, and a Character Designer window for creating and editing character prefabs (appearance, stats, abilities, loadout, voice, AI) around a 3D preview stage, and a Build Queue that builds several build profiles in a row and zips them.",
     "unity": "6000.6",
     "dependencies": {
         "com.unity.inputsystem": "1.11.0"
@@ -13,7 +13,8 @@
         "scene",
         "console",
         "debug",
-        "character"
+        "character",
+        "build"
     ],
     "author": {
         "name": "JibbeGreen",

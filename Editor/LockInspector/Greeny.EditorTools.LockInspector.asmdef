@@ -11,6 +11,12 @@
     "precompiledReferences": [],
     "autoReferenced": false,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.gitamend.unityutils",
+            "expression": "",
+            "define": "GREENY_UNITYUTILS_LOCK_INSPECTOR"
+        }
+    ],
     "noEngineReferences": false
 }

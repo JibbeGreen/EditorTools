@@ -11,6 +11,7 @@ Editor-only tools by Greeny. Nothing in this package ends up in a build.
 | `Greeny.EditorTools.DevConsole` | In-game developer console (F1 in play mode). Compiled only in the editor (`UNITY_EDITOR` define constraint). |
 | `Greeny.EditorTools.LevelEditor` | Scene view level editor for modular pieces (**Tools/Greeny/Level Editor**), with a dockable palette window (Window/Greeny/Level Editor Palette) and optional window layout switching. Needs `com.greeny.utils`; set up with a Level Editor Profile asset. |
 | `Greeny.EditorTools.PhysicsPlacement` | Drag objects with collisions (props get shoved) or drop them under gravity, using a stepped simulation in a preview scene. **Physics Placement** tool, **G** drops the selection. Shared with the Level Editor's Physics toggle. |
+| `Greeny.EditorTools.BuildQueue` | Builds a queue of build profiles one after another and zips each build (**Tools/Greeny/Build/Build Queue**). |
 
 ## Installation
 
@@ -21,6 +22,27 @@ Add this git repository URL to your Unity project's Packages/manifest.json:
     "com.greeny.editortools": "https://github.com/JibbeGreen/EditorTools.git"
 }
 ```
+
+## Build Queue
+
+**Tools/Greeny/Build/Build Queue** builds several build profiles in a row, so you can queue Windows and Linux and walk away. **Tools/Greeny/Build/Run Build Queue** starts the saved selection without opening the window.
+
+* Tick the profiles to build and order them with the arrows. The selection is saved per user in `UserSettings/Greeny/BuildQueuePreferences.asset`.
+* The version is the global Player Settings version, even while a profile with a Player Settings override is active. Each queued profile is built at that version (an override with another version is updated).
+* Each profile can carry a **Build Output** component, added and edited in the window (**Add**, then the **Build Output** foldout). Fields: output root (default `Builds`), platform label (default from the target), name template (default `{product}_v{version}_{platform}`), executable name, zip on/off, keep the raw folder, and folders to leave out of the zip (default `*DoNotShip*`, `*DontShip*`). Tokens: `{product}` (product name, spaces become `-`), `{version}`, `{platform}`, `{target}`.
+* Output: `Builds/<Platform>/<Name>/` and `Builds/<Platform>/<Name>.zip`; the zip holds one root folder named like the zip. Linux and macOS zips store Unix permissions (executables `0755`), so the game still launches after unzip or a Steam upload.
+* A failed profile doesn't stop the queue. When it ends, the original profile is reactivated and a report goes to `Builds/BuildQueue_<timestamp>.log`.
+* **Cancel after current** stops once the running build and its steps finish. The queue's state is kept in `Library/Greeny/BuildQueueState.json`, so it carries on across the domain reload of a platform switch. If the Editor closes mid-run, the run is marked interrupted and not resumed.
+* Unity 6.7 only shows build profile setting foldouts from Unity's own packages, so **Build Output** doesn't appear in the Build Profiles window. Use the Build Queue window to edit it.
+
+From code or the `unity` CLI:
+
+```csharp
+BuildQueueRunner.Start(new[] { windowsProfile, linuxProfile });   // version defaults to the global one
+BuildQueueRunner.Cancel();                                        // after the current build
+```
+
+Post-build steps: implement `IBuildQueueStep` (`Order`, `Name`, `AppliesTo`, `Run`) in any Editor assembly, with a public parameterless constructor. The queue finds it through `TypeCache` and runs it after a successful build, lowest `Order` first. The built-in `ArchiveBuildStep` (zip) has `Order` 100. `BuildArchiver.CreateArchive` can also be called on its own.
 
 ## Lock Inspector
 

@@ -1,5 +1,13 @@
 ## \[Unreleased]
 
+### Build Queue
+
+* New assembly `Greeny.EditorTools.BuildQueue` with a **Build Queue** window (**Tools/Greeny/Build/Build Queue**, plus **Run Build Queue** to start the saved selection). Builds the ticked build profiles in order, zips each build without `*_DoNotShip` folders, and writes a report to `Builds/BuildQueue_<timestamp>.log`. A failed profile doesn't stop the queue. The queue resumes across the domain reload of a platform switch, and the original profile is reactivated at the end.
+* **Build Output** profile component, edited in the window: output root, platform label, name template (`{product}_v{version}_{platform}`), executable name, zip and raw-folder options, excluded folders. Builds go to `Builds/<Platform>/<Name>/` and `<Name>.zip`.
+* Linux and macOS zips keep Unix permissions (executables `0755`, made-by host Unix), so the game launches after unzip or a Steam upload.
+* Every profile is built at the global Player Settings version, including profiles with a Player Settings override.
+* Post-build steps are pluggable through `IBuildQueueStep`; `BuildQueueRunner.Start`/`Cancel` can be called from scripts and the CLI.
+
 ### Level Editor
 
 * **Ceiling height**: select a ceiling in Select mode and drag its up/down arrows (Ctrl for 1 cm steps) or type a **Ceiling Height** in the Selection panel. Raising adds rows of walls and corners on top of the existing ones, with the top row scaled in Y to meet the ceiling; lowering removes or squashes them. Walls get a row above doors and windows, lights and cutters at ceiling height move with it, and it is refused below a door or into another floor. One undo step.

@@ -17,6 +17,7 @@ namespace Greeny.Editor.CharacterDesigning.AI
     /// shared jobs it volunteers for, and its senses. Selecting a sense draws its range (and field of view) on the stage.
     /// </summary>
     [InitializeOnLoad]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     internal sealed class MindPage : CharacterDesignerPage
     {
         private const string Sensors = "sensors";
