@@ -20,7 +20,7 @@ using Random = UnityEngine.Random;
 namespace Greeny.EditorTools
 {
     /// <summary>
-    /// heal / kill / damage / clearinventory / spawn for the F1 developer console. Editor only.
+    /// heal / kill / damage / invincible / clearinventory / spawn for the F1 developer console. Editor only.
     /// <para>
     /// Targets work like chat-command selectors and default to the player (the possessed character):
     /// <c>@p</c> player, <c>@e</c> everyone, <c>@o</c> everyone but the player, <c>@n</c> nearest to the player,
@@ -28,7 +28,7 @@ namespace Greeny.EditorTools
     /// </para>
     /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    internal static class EntityDevCommands
+    internal static partial class EntityDevCommands
     {
         private const string TargetHelp = "Target: @p player (default), @e all, @o all but player, @n nearest, @t crosshair, @r random, or a name (name* = every match).";
         private const float CrosshairRange = 200f;

@@ -8,7 +8,8 @@
         "Greeny.EditorTools.DevConsole",
         "Greeny.Core",
         "Greeny.Utils",
-        "Reflex"
+        "Reflex",
+        "Patterns.EventBus"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
