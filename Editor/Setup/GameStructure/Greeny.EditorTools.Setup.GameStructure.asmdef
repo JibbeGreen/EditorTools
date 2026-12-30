@@ -1,0 +1,54 @@
+{
+    "name": "Greeny.EditorTools.Setup.GameStructure",
+    "rootNamespace": "Greeny.EditorTools.Setup.GameStructure",
+    "references": [
+        "Greeny.EditorTools.Setup",
+        "ReflexProjectInstaller",
+        "Reflex",
+        "UnityUtils",
+        "Eflatun.SceneReference",
+        "Patterns.Mediator",
+        "Greeny.Core",
+        "Greeny.Utils",
+        "Greeny.Achievements",
+        "Greeny.Actors",
+        "Greeny.Actors.Abilities",
+        "Greeny.AI.Agents",
+        "Greeny.AI.GOAP",
+        "Greeny.CameraSystem",
+        "Greeny.Interaction",
+        "Greeny.ProUI",
+        "Greeny.ProUI.GameMenus",
+        "Greeny.SceneManagement",
+        "Unity.InputSystem",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GREENY_CORE",
+        "GREENY_SCENEMANAGEMENT",
+        "GREENY_ACTORS",
+        "GREENY_AI",
+        "GREENY_PROUI",
+        "GREENY_REFLEX"
+    ],
+    "versionDefines": [
+        { "name": "com.greeny.core", "expression": "1.0.0", "define": "GREENY_CORE" },
+        { "name": "com.greeny.scenemanagement", "expression": "1.0.0", "define": "GREENY_SCENEMANAGEMENT" },
+        { "name": "com.greeny.actors", "expression": "1.0.0", "define": "GREENY_ACTORS" },
+        { "name": "com.greeny.ai", "expression": "1.0.0", "define": "GREENY_AI" },
+        { "name": "com.greeny.proui", "expression": "1.0.0", "define": "GREENY_PROUI" },
+        { "name": "com.gustavopsantos.reflex", "expression": "1.0.0", "define": "GREENY_REFLEX" }
+    ],
+    "noEngineReferences": false
+}

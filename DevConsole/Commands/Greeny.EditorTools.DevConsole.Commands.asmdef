@@ -18,8 +18,15 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [
-        "UNITY_EDITOR"
+        "UNITY_EDITOR",
+        "GREENY_ACTORS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.greeny.actors",
+            "expression": "1.0.0",
+            "define": "GREENY_ACTORS"
+        }
+    ],
     "noEngineReferences": false
 }

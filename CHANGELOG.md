@@ -1,5 +1,30 @@
 ## \[Unreleased]
 
+### Mind Designer
+
+* New assembly `Greeny.EditorTools.MindDesigner` with a **Mind Designer** window (**Tools/Greeny/Mind Designer**, or double-click a GOAP domain). Replaces the node graph of Greeny AI. Needs `com.greeny.ai` and `com.greeny.actors`.
+* Shows a domain as a ladder of goals, most important first, each with the ways to reach it as conditions and action cards. Nothing to lay out. Drag a goal to change its priority.
+* **What if**: flip beliefs and see which goal and plan the game's planner picks. **Live**: follow an agent in play mode.
+* **Health check**: unreachable goals, unused actions, missing behaviours, duplicate or unlisted beliefs, tied priorities and parts for another brain, some with a fix button. Add checks with `IGoapCheck`.
+* Parts shared between domains say so, with **Make own copy**. Changes can be undone, and are written on Save.
+
+### Time Scale
+
+* New assembly `Greeny.EditorTools.TimeScale` with a **Time Scale** main toolbar control: a slider (0x to 10x, 1x in the centre) and a button with speed presets. Applies in Play mode through `TimeManager`, so it stacks with the game's slow motion and pauses, and is kept between play sessions until Unity restarts.
+
+### Setup window
+
+* New **Greeny Setup** window (**Tools/Greeny/Setup** and the main toolbar). Opens by itself in a new project and when a Greeny package is added; can be switched off per user.
+* **Packages**: installs the *Full framework* or *Tools only* preset plus extras, from git or the local folder.
+* **Requirements**: shows whether DOTween, its ASMDEF, Odin Inspector and ZLinq are there.
+* **Project Setup**: creates the core game structure in steps: folders, localization, samples, scenes, scene groups, Reflex dependency injection, scene contents and an events assembly. Steps are pluggable through `ISetupStep`, only add what is missing, and carry on after a domain reload.
+
+### Package Switcher
+
+* New assembly `Greeny.EditorTools.PackageSwitcher` that installs Greeny packages with the third-party packages they need (`GreenyPackageInstaller`, also **Tools/Greeny Packages/Install All Packages**).
+* `GreenyPackageSwitcher` (switch Greeny packages between local and git) moved into this package. **Use Git Packages** falls back to built-in repository URLs when a project has none stored.
+* `Greeny.EditorTools.DevConsole.Commands` only compiles when `com.greeny.actors` is installed, so this package can be installed on its own.
+
 ### Build Queue
 
 * New assembly `Greeny.EditorTools.BuildQueue` with a **Build Queue** window (**Tools/Greeny/Build/Build Queue**, plus **Run Build Queue** to start the saved selection). Builds the ticked build profiles in order, zips each build without `*_DoNotShip` folders, and writes a report to `Builds/BuildQueue_<timestamp>.log`. A failed profile doesn't stop the queue. The queue resumes across the domain reload of a platform switch, and the original profile is reactivated at the end.
@@ -19,6 +44,13 @@
 
 * New standalone assembly `Greeny.EditorTools.PhysicsPlacement` (no Level Editor dependency): a **Physics Placement** Scene view tool (drag the selection with collisions, Drop button, Push, Keep Upright, radius) plus **Tools/Greeny/Physics Placement/Drop Selection**. The simulation runs on proxies in a preview scene with its own stepped physics world, so scene objects and prefabs are never given colliders or rigidbodies, and global physics and time settings are untouched. Objects without colliders get temporary convex hulls. One undo step per drag or drop.
 * Settings (`UserSettings/Greeny/PhysicsPlacement.asset`): radius, push, gravity, settle threshold, max push size, static layers and obstacle component types.
+
+### Character Designer
+
+* The capability cards moved to a **Capabilities** page: grouped by category, with a description, the `CharacterConfig` values that tune each capability, and one-click fixes for missing requirements.
+* New **Abilities** page for `AbilityHolder.abilities`: add, create, reorder, remove and make unique, with each ability's settings inline.
+* Drag handles on the stage for Grab, Auto Aim and Rope Swing (click a card's title). Add your own with `CapabilityHandles.Register<T>`.
+* `[SerializeReference]` lists (perspective conditions, latch effects) can be edited: `ManagedReferenceList`, `DesignerFields`.
 
 ## \[3.3.0] - 2026-12-10
 

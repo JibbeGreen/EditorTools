@@ -1,0 +1,106 @@
+/* Mind Designer: on top of CharacterDesigner.uss (cd- classes). Classes use md-. */
+
+/* a long ladder must scroll, not squash the rest */
+.cd-topbar, .md-agent-bar, .md-headline, .md-issues { flex-shrink: 0; }
+.cd-body { flex-basis: 0; min-height: 0; }
+
+.md-modes { flex-direction: row; margin-left: 8px; flex-shrink: 0; }
+.md-warn { color: rgb(240, 200, 120); border-color: rgba(236, 170, 70, 0.6); }
+
+/* ---------- minds ---------- */
+.md-roster { width: 168px; flex-shrink: 0; padding: 10px 8px; background-color: rgb(27, 28, 33); border-right-width: 1px; border-right-color: rgba(255, 255, 255, 0.05); }
+.md-roster > .cd-roster-title { flex-grow: 0; margin: 0 0 8px 2px; }
+.md-mind {
+    flex-direction: row; align-items: center; margin: 0 0 6px 0; padding: 5px; border-radius: 9px; border-width: 1px;
+    border-color: transparent; background-color: rgba(255, 255, 255, 0.04);
+}
+.md-mind:hover { background-color: rgba(255, 255, 255, 0.1); }
+.md-mind.md-selected { border-color: rgb(206, 160, 78); background-color: rgba(206, 160, 78, 0.2); }
+.md-mind-portrait { width: 44px; height: 44px; flex-shrink: 0; border-radius: 7px; background-color: rgb(40, 41, 46); }
+.md-mind-texts { flex-grow: 1; flex-shrink: 1; margin-left: 6px; }
+.md-mind-name { -unity-font-style: bold; font-size: 12px; white-space: normal; color: rgb(232, 214, 178); }
+.md-mind-users { font-size: 9px; white-space: normal; color: rgba(255, 255, 255, 0.42); }
+
+/* ---------- ladder ---------- */
+.md-centre { flex-grow: 1; flex-shrink: 1; min-width: 260px; }
+.md-ladder { flex-grow: 1; flex-basis: 0; }
+.md-ladder #unity-content-container { padding: 12px 12px 24px 12px; }
+.md-headline {
+    font-size: 15px; -unity-font-style: bold; white-space: normal; padding: 10px 14px; color: rgb(240, 222, 186);
+    background-color: rgba(206, 160, 78, 0.14); border-bottom-width: 1px; border-bottom-color: rgba(206, 160, 78, 0.35);
+}
+.md-agent-bar { flex-direction: row; align-items: center; padding: 6px 10px; }
+.md-issues { padding: 8px 12px 0 12px; }
+
+.md-rung {
+    flex-direction: row; flex-shrink: 0; margin-bottom: 8px; border-radius: 9px; border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.06); background-color: rgb(36, 37, 43); overflow: hidden;
+}
+.md-rung:hover { border-color: rgba(255, 255, 255, 0.16); }
+.md-rung.md-selected { border-color: rgb(206, 160, 78); }
+.md-rung.md-idle { opacity: 0.5; }
+.md-rung.md-waiting { opacity: 0.8; }
+.md-rung.md-chosen { border-color: rgb(126, 200, 120); background-color: rgb(38, 46, 42); }
+.md-rung.md-dragged { opacity: 0.4; }
+.md-grip { width: 46px; flex-shrink: 0; align-items: center; justify-content: center; border-left-width: 4px; cursor: resize-vertical; }
+.md-priority { font-size: 17px; -unity-font-style: bold; }
+.md-rung-body { flex-grow: 1; flex-shrink: 1; padding: 7px 10px; }
+.md-rung-header { flex-direction: row; flex-wrap: wrap; align-items: center; margin-bottom: 3px; }
+.md-goal-name { font-size: 14px; -unity-font-style: bold; color: rgb(240, 230, 208); margin-right: 8px; }
+.md-state { margin-left: auto; padding-left: 8px; font-size: 10px; color: rgba(255, 255, 255, 0.55); }
+.md-chosen .md-state { color: rgb(150, 224, 140); -unity-font-style: bold; }
+.md-word { font-size: 10px; margin-right: 4px; color: rgba(255, 255, 255, 0.42); -unity-text-align: middle-left; }
+.md-drop-line { position: absolute; left: 12px; right: 12px; height: 3px; border-radius: 2px; background-color: rgb(236, 196, 120); }
+.md-add-way { align-self: flex-start; opacity: 0.55; }
+.md-add-way:hover { opacity: 1; }
+.md-add-goal { align-self: flex-start; }
+.md-section { margin: 8px 0 4px 2px; -unity-font-style: bold; color: rgba(236, 200, 132, 0.8); }
+.md-loose { flex-direction: row; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* ---------- recipes ---------- */
+.md-recipe {
+    flex-direction: row; flex-wrap: wrap; align-items: center; margin: 2px 0; padding: 2px 6px; border-radius: 7px; border-width: 1px;
+    border-color: transparent; background-color: rgba(0, 0, 0, 0.16);
+}
+.md-recipe.md-active { border-color: rgba(126, 200, 120, 0.7); background-color: rgba(126, 200, 120, 0.1); }
+.md-recipe.md-detour { border-color: rgb(236, 170, 70); }
+.md-conditions { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 1; }
+.md-steps { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 1; }
+.md-arrow { font-size: 20px; margin: 0 2px; padding: 0; color: rgba(255, 255, 255, 0.35); }
+.md-cost { margin-left: 8px; font-size: 11px; color: rgba(255, 255, 255, 0.4); }
+
+.md-action {
+    flex-direction: row; align-items: center; min-height: 38px; margin: 3px 1px; padding: 3px 10px 3px 6px; border-radius: 8px;
+    border-width: 1px; border-bottom-width: 3px; border-top-color: rgba(255, 255, 255, 0.1); border-left-color: rgba(255, 255, 255, 0.1);
+    border-right-color: rgba(255, 255, 255, 0.1); background-color: rgb(50, 52, 60); color: rgb(226, 220, 206);
+}
+.md-action:hover { background-color: rgb(64, 66, 76); }
+.md-action.md-selected { background-color: rgb(92, 76, 46); }
+.md-action.md-planned { background-color: rgb(52, 74, 56); }
+.md-action.md-now { background-color: rgb(82, 134, 78); color: rgb(255, 255, 255); }
+.md-action.md-done { opacity: 0.5; }
+.md-action.md-lit { background-color: rgb(58, 84, 104); }
+.md-icon { width: 24px; height: 24px; margin-right: 6px; flex-shrink: 0; }
+.md-action-name { font-size: 12px; -unity-font-style: bold; padding: 0; margin: 0; }
+
+/* ---------- beliefs ---------- */
+.md-chip {
+    flex-direction: row; align-items: center; flex-shrink: 1; min-height: 20px; margin: 2px; padding: 0 8px; border-radius: 10px; border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.18); background-color: rgba(255, 255, 255, 0.06);
+}
+.md-chip:hover { border-color: rgb(140, 190, 224); }
+.md-chip-text { flex-shrink: 1; white-space: normal; font-size: 11px; margin: 0; padding: 0; color: rgb(214, 212, 206); }
+.md-chip.md-true { border-color: rgba(126, 200, 120, 0.8); background-color: rgba(126, 200, 120, 0.2); }
+.md-chip.md-false { border-color: rgba(214, 104, 88, 0.6); background-color: rgba(214, 104, 88, 0.12); }
+.md-chip.md-lit { border-color: rgb(140, 190, 224); background-color: rgba(140, 190, 224, 0.35); }
+
+/* ---------- side ---------- */
+.md-side { width: 310px; flex-shrink: 0; background-color: rgb(27, 28, 33); border-left-width: 1px; border-left-color: rgba(255, 255, 255, 0.05); }
+.md-side #unity-content-container { padding: 10px; }
+.md-heading { margin: 8px 0 2px 0; font-size: 10px; -unity-font-style: bold; color: rgba(236, 200, 132, 0.85); }
+.md-switch { margin: 1px 0; padding: 2px 4px; border-radius: 6px; flex-direction: row-reverse; justify-content: flex-end; }
+.md-switch:hover { background-color: rgba(255, 255, 255, 0.06); }
+.md-switch.md-true { background-color: rgba(126, 200, 120, 0.16); }
+.cd-card .md-switch > .unity-base-field__label { width: auto; min-width: 0; flex-grow: 1; flex-shrink: 1; color: rgb(220, 218, 212); }
+.md-switch > .unity-base-field__input { flex-grow: 0; margin-right: 6px; }
+.md-switch:disabled { opacity: 1; }

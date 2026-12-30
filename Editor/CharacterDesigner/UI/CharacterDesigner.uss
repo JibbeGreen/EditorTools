@@ -269,3 +269,17 @@ ToolbarToggle.cd-chip { -unity-text-align: middle-center; }
 }
 .cd-segment:hover { border-color: rgba(206, 160, 78, 0.6); }
 .cd-segment.cd-selected { border-color: rgb(206, 160, 78); background-color: rgba(206, 160, 78, 0.3); -unity-font-style: bold; }
+
+/* ---- [SerializeReference] lists, capability config ---- */
+.cd-ref-list { margin: 6px 0 2px 0; }
+.cd-ref-title { font-size: 11px; color: rgb(180, 178, 172); margin-bottom: 2px; }
+.cd-ref-entry { margin: 2px 0; padding: 4px 6px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.04); }
+.cd-ref-head { flex-direction: row; align-items: center; min-height: 20px; }
+.cd-ref-name { flex-grow: 1; font-size: 11px; color: rgb(240, 214, 160); }
+.cd-ref-btn { width: 20px; height: 18px; padding: 0; margin: 0 2px 0 0; font-size: 8px; }
+.cd-config-label { font-size: 10px; color: rgba(255, 255, 255, 0.42); margin: 6px 0 2px 0; }
+.cd-ability { border-width: 1px; border-color: transparent; }
+.cd-ability-stage:hover { border-color: rgba(206, 160, 78, 0.4); }
+.cd-ability.cd-selected { border-color: rgb(206, 160, 78); background-color: rgb(44, 42, 40); }
+.cd-ability-head { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.cd-ability-icon { width: 36px; height: 36px; margin-right: 8px; border-radius: 6px; background-color: rgb(24, 25, 29); }

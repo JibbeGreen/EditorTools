@@ -7,11 +7,16 @@ Editor-only tools by Greeny. Nothing in this package ends up in a build.
 | `Greeny.EditorTools.SceneSwitcher` | Scene dropdown in the main toolbar. Lists the build scenes; other assemblies add sections to it. |
 | `Greeny.EditorTools.SceneGroups` | Adds every `SceneGroupConfig` to the dropdown. Only compiled when `com.greeny.scenemanagement` is installed. |
 | `SceneSwitcher.PlayTest` | Play mode straight into a scene group or the latest save. Needs `com.greeny.scenemanagement` and `com.greeny.persistence`. |
+| `Greeny.EditorTools.TimeScale` | Game speed slider and presets in the main toolbar. |
 | `Greeny.EditorTools.LockInspector` | Edit > Toggle Inspector Lock (Ctrl/Cmd+L). |
 | `Greeny.EditorTools.DevConsole` | In-game developer console (F1 in play mode). Compiled only in the editor (`UNITY_EDITOR` define constraint). |
 | `Greeny.EditorTools.LevelEditor` | Scene view level editor for modular pieces (**Tools/Greeny/Level Editor**), with a dockable palette window (Window/Greeny/Level Editor Palette) and optional window layout switching. Needs `com.greeny.utils`; set up with a Level Editor Profile asset. |
 | `Greeny.EditorTools.PhysicsPlacement` | Drag objects with collisions (props get shoved) or drop them under gravity, using a stepped simulation in a preview scene. **Physics Placement** tool, **G** drops the selection. Shared with the Level Editor's Physics toggle. |
+| `Greeny.EditorTools.MindDesigner` | Editor for GOAP domains (**Tools/Greeny/Mind Designer**): a ladder of goals with a what-if simulator, a live view and a health check. Needs `com.greeny.ai` and `com.greeny.actors`. |
 | `Greeny.EditorTools.BuildQueue` | Builds a queue of build profiles one after another and zips each build (**Tools/Greeny/Build/Build Queue**). |
+| `Greeny.EditorTools.PackageSwitcher` | Installs Greeny packages with the third-party packages they need, and switches them between local and git sources (**Tools/Greeny Packages**). |
+| `Greeny.EditorTools.Setup` | Setup window (**Tools/Greeny/Setup**): package presets, requirements and project setup steps. Compiles without any other Greeny package. |
+| `Greeny.EditorTools.Setup.GameStructure` | The setup steps that build scenes, dependency injection and menus. Only compiled when the full framework is installed. |
 
 ## Installation
 
@@ -22,6 +27,78 @@ Add this git repository URL to your Unity project's Packages/manifest.json:
     "com.greeny.editortools": "https://github.com/JibbeGreen/EditorTools.git"
 }
 ```
+
+Then open **Tools/Greeny/Setup** to add the other packages. In a new project the window opens by itself.
+
+Add this package first. Most other Greeny packages depend on each other, and Unity can't resolve those dependencies from git; the setup window adds them together.
+
+## Setup window
+
+**Tools/Greeny/Setup**, or **Greeny Setup** in the main toolbar. It opens by itself the first time a project loads this package (unless the project already has a Bootstrapper scene or ReflexSettings) and whenever a `com.greeny.*` package is added. Switch that off with **Show when Greeny packages are added** (per user, per project).
+
+### Packages
+
+Pick a preset, tick extras and press **Install**. A dialog lists the changes first. Packages already in the manifest are left alone.
+
+| Preset | Installs |
+| --- | --- |
+| Full framework | Every package the Reflex installers in Greeny Core reference. They only compile as one set |
+| Tools only | Editor Tools, Utils, Programming Patterns and Stats |
+
+* Extras: Dungeon Generation (adds the full framework) and Creator Kit (local folder only). Packages in the local folder that the catalog doesn't know are listed as extras too.
+* Source: git, or the local folder when it exists. The default follows the Greeny packages already in the manifest.
+* The third-party packages a preset needs are installed too. When ZLinq's NuGet DLL is missing, NuGetForUnity goes first and the rest follows after the reload.
+* A third-party copy under `Assets` that clashes with its package is moved to the recycle bin. The window lists these folders first.
+
+### Requirements
+
+DOTween (every preset), DOTween's ASMDEF and Odin Inspector (full framework) come from the Asset Store. Import them before the packages: Unity can't reload assemblies while there are compile errors.
+
+### Project Setup
+
+Set the game's name and assembly prefix, tick steps and press **Run setup**. Steps only add what is missing, so running them again is safe; steps that others depend on are run too. The steps after *Folders* need the full framework.
+
+| Step | Adds |
+| --- | --- |
+| TextMesh Pro resources | Default font, shaders and settings |
+| Folders | A folder per feature in `Assets/<Game>`, plus `Assets/Data`, `Scenes` and `Resources` |
+| Localization | Localization settings with an English locale |
+| Package samples | The manager, installer and menu prefabs, in `Assets/Samples` |
+| Scenes | Bootstrapper, MainMenu, Gameplay, UI and Level01, in the build with the Bootstrapper first |
+| Scene groups | `SG_MainMenu` and `SG_Level01` |
+| Dependency injection | Variants of the scene loader and global installer in `Assets/<Game>/Core`, and `Resources/ReflexSettings` |
+| Scene contents | A Reflex scope in every scene, gameplay managers, camera, in-game menus and a main menu with a Play button |
+| Events assembly | `<Prefix>.Events`, for events shared between features |
+
+It doesn't add a player character: place yours in the Gameplay scene.
+
+Add your own step by implementing `ISetupStep` in any Editor assembly that references `Greeny.EditorTools.Setup`, with a public parameterless constructor. The window finds it through `TypeCache`.
+
+```csharp
+public sealed class QuestFolderStep : ISetupStep
+{
+    const string Folder = "Assets/Data/Quests/Main";
+
+    public string Id => "questfolder";
+    public string Title => "Main quest folder";
+    public string Description => "A folder for the main quest line.";
+    public int Order => 150;                                             // lowest first
+    public IReadOnlyList<string> DependsOn => new[] { FoldersStep.StepId };
+
+    public SetupStepState GetState(SetupContext context) =>
+        AssetDatabase.IsValidFolder(Folder) ? SetupStepState.Done : SetupStepState.Missing;
+
+    public void Run(SetupContext context) => SetupContext.EnsureFolder(Folder);   // throw to fail
+}
+```
+
+From code or the `unity` CLI: `SetupRunner.Start(ids, askToSave: false)` and `GreenyPackageInstaller.Install(plan)`.
+
+## Package Switcher
+
+**Tools/Greeny Packages/Install All Packages** installs everything the current source offers, without the window.
+
+**Use Local Packages** and **Use Git Packages** switch all installed Greeny packages. **Set Local Folder...** sets the local folder (per user). Git URLs can be overridden per project in `ProjectSettings/GreenyPackageSources.json`.
 
 ## Build Queue
 
@@ -48,6 +125,18 @@ Post-build steps: implement `IBuildQueueStep` (`Order`, `Name`, `AppliesTo`, `Ru
 
 **Edit > Toggle Inspector Lock** (Ctrl/Cmd+L) locks or unlocks every open Inspector and flips the Transform's
 *Constrain Proportions* toggle of the inspected objects. Rebind it under **Edit > Shortcuts > Main Menu > Edit**.
+
+## Time scale
+
+A slider and a speed button in the middle of the main toolbar change the game's speed in Play mode. Right-click the
+toolbar to move or hide it (**Greeny/Time Scale**).
+
+* The slider has 1x in the centre: left goes down to 0x (frozen), right goes up to 10x. The button opens presets,
+  including **1x (reset)**, and turns orange when the speed isn't 1x.
+* The speed is kept between play sessions until Unity restarts, and can be set before pressing Play.
+* With `com.greeny.core` installed it goes through `TimeManager`: it multiplies with the game's own slow motion, and
+  pausing still works. Without it, `Time.timeScale` is set directly.
+* Before Unity 6000.7 only the presets button is available.
 
 ## Scene switcher
 

@@ -48,7 +48,8 @@ namespace Greeny.Editor.CharacterDesigning.Actors
 
             var movement = new DesignerCard("Movement", "Feel of walking, crouching and jumping.", "d_MoveTool");
             foreach (string field in new[] { "crouchMultiplier", "crouchSizeMultiplier", "jumpForce", "jumpDuration",
-                                             "airControlRate", "airFriction", "groundFriction", "slideGravity", "slopeLimit" })
+                                             "airControlRate", "airFriction", "groundFriction", "slopeLimit", "slideOnSteepSlopes", "slideGravity",
+                                             "slideFriction" })
             {
                 VisualElement f = p_ctx.Field(so, field);
                 if (f != null) movement.Add(f);
