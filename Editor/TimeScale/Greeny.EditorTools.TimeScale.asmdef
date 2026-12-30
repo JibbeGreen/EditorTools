@@ -1,0 +1,24 @@
+{
+    "name": "Greeny.EditorTools.TimeScale",
+    "rootNamespace": "Greeny.Editor",
+    "references": [
+        "Greeny.TimeManagement"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.greeny.core",
+            "expression": "1.0.2",
+            "define": "GREENY_CORE"
+        }
+    ],
+    "noEngineReferences": false
+}

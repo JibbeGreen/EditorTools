@@ -4,6 +4,7 @@
     "references": [
         "Greeny.EditorTools.CharacterDesigner",
         "Greeny.Actors",
+        "Greeny.Actors.Abilities",
         "Greeny.Core",
         "KBCore.Refs",
         "Greeny.Stats",
