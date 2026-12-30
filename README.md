@@ -11,6 +11,7 @@ Editor-only tools by Greeny. Nothing in this package ends up in a build.
 | `Greeny.EditorTools.DevConsole` | In-game developer console (F1 in play mode). Compiled only in the editor (`UNITY_EDITOR` define constraint). |
 | `Greeny.EditorTools.LevelEditor` | Scene view level editor for modular pieces (**Tools/Greeny/Level Editor**), with a dockable palette window (Window/Greeny/Level Editor Palette) and optional window layout switching. Needs `com.greeny.utils`; set up with a Level Editor Profile asset. |
 | `Greeny.EditorTools.PhysicsPlacement` | Drag objects with collisions (props get shoved) or drop them under gravity, using a stepped simulation in a preview scene. **Physics Placement** tool, **G** drops the selection. Shared with the Level Editor's Physics toggle. |
+| `Greeny.EditorTools.MindDesigner` | Editor for GOAP domains (**Tools/Greeny/Mind Designer**): a ladder of goals with a what-if simulator, a live view and a health check. Needs `com.greeny.ai` and `com.greeny.actors`. |
 | `Greeny.EditorTools.BuildQueue` | Builds a queue of build profiles one after another and zips each build (**Tools/Greeny/Build/Build Queue**). |
 
 ## Installation

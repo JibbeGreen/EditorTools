@@ -1,0 +1,24 @@
+{
+    "name": "Greeny.EditorTools.MindDesigner.Tests",
+    "rootNamespace": "Greeny.Editor.MindDesigning.Tests",
+    "references": [
+        "Greeny.EditorTools.MindDesigner",
+        "Greeny.AI.GOAP",
+        "Greeny.AI.Agents",
+        "Greeny.AI.Perception",
+        "Greeny.Actors",
+        "Greeny.Core",
+        "KBCore.Refs",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS", "GREENY_AI", "GREENY_ACTORS"],
+    "versionDefines": [
+        { "name": "com.greeny.ai", "expression": "1.0.0", "define": "GREENY_AI" },
+        { "name": "com.greeny.actors", "expression": "1.0.0", "define": "GREENY_ACTORS" }
+    ]
+}

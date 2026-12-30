@@ -1,5 +1,13 @@
 ## \[Unreleased]
 
+### Mind Designer
+
+* New assembly `Greeny.EditorTools.MindDesigner` with a **Mind Designer** window (**Tools/Greeny/Mind Designer**, or double-click a GOAP domain). Replaces the node graph of Greeny AI. Needs `com.greeny.ai` and `com.greeny.actors`.
+* Shows a domain as a ladder of goals, most important first, each with the ways to reach it as conditions and action cards. Nothing to lay out. Drag a goal to change its priority.
+* **What if**: flip beliefs and see which goal and plan the game's planner picks. **Live**: follow an agent in play mode.
+* **Health check**: unreachable goals, unused actions, missing behaviours, duplicate or unlisted beliefs, tied priorities and parts for another brain, some with a fix button. Add checks with `IGoapCheck`.
+* Parts shared between domains say so, with **Make own copy**. Changes can be undone, and are written on Save.
+
 ### Build Queue
 
 * New assembly `Greeny.EditorTools.BuildQueue` with a **Build Queue** window (**Tools/Greeny/Build/Build Queue**, plus **Run Build Queue** to start the saved selection). Builds the ticked build profiles in order, zips each build without `*_DoNotShip` folders, and writes a report to `Builds/BuildQueue_<timestamp>.log`. A failed profile doesn't stop the queue. The queue resumes across the domain reload of a platform switch, and the original profile is reactivated at the end.
