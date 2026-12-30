@@ -574,7 +574,7 @@ namespace Greeny.Editor.LevelEditing
             for (int i = 0; i < p_mods.Length; i++)
             {
                 ArrayModifier m = p_mods[i];
-                if (m.ArrayFitType != ArrayModifier.FitType.FixedCount || m.UseObjectOffset) return false;
+                if (m.ArrayFitType != ArrayModifier.FitType.FixedCount || m.UseObjectOffset || !m.IsUniform) return false;
                 Vector3 s = Vector3.zero;
                 if (m.UseRelativeOffset) s += Vector3.Scale(size, m.RelativeOffset);
                 if (m.UseConstantOffset) s += m.ConstantOffset;
