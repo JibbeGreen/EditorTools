@@ -220,6 +220,8 @@ namespace Greeny.Editor.MindDesigning
             {
                 GoalState.Chosen => "DOING THIS",
                 GoalState.Satisfied => "nothing to do",
+                // A running agent finishes its action first, unless something interrupts it.
+                GoalState.Waiting when p_reading.Goal == null || Goal.priority > p_reading.Goal.priority => "up next",
                 GoalState.Waiting => "possible, less important",
                 _ => p_reading.BlockerOf(_view.Model.RecipesOf(Goal)) is { } blocker ? $"needs: {blocker.Label}" : "no way to do it"
             };
